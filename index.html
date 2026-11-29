@@ -104,9 +104,9 @@ nav.top a.pill:hover{background:#fff;color:#000}
   .hl.tl{top:84px}
   .hl.bl{bottom:16px}
 }
-.portal{position:absolute;inset:0;z-index:5;background:#0B0B0C;clip-path:circle(0% at 50% 60%);color:#fff}
+.portal{position:absolute;inset:0;z-index:5;background:#111111;clip-path:circle(0% at 50% 60%);color:#fff}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.portal::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(20deg,rgba(11,11,12,.9) 0%,rgba(11,11,12,.55) 32%,transparent 60%)}
+.portal::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(20deg,rgba(17,17,17,.9) 0%,rgba(17,17,17,.55) 32%,transparent 60%)}
 .stop,.jhud,.jbar,.enter{z-index:2}
 .stop h2,.stop p{text-shadow:0 2px 20px rgba(0,0,0,.8)}
 .stop{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:12%;max-width:min(560px,88vw);opacity:0;pointer-events:none}
@@ -299,10 +299,8 @@ footer.f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;colo
 /* token-decode headings */
 .dc-glyph{color:var(--red)}
 /* pixel-token exit from the tunnel */
-.flash{opacity:1!important;background:none!important}
-.flash b{position:absolute;inset:-2px;clip-path:ellipse(140% 0% at 50% 100%)}
-.flash .c1{background:var(--red)}
-.flash .c2{background:var(--paper)}
+.flash{display:grid;grid-template-columns:repeat(var(--fc),1fr);grid-auto-rows:1fr;opacity:1!important;background:none!important}
+.flash i{background:var(--paper);transform:scale(0);outline:1px solid var(--paper);will-change:transform}
 .reveal-line{display:block;overflow:hidden}
 .reveal-line > span{display:inline-block}
 </style>
@@ -669,11 +667,14 @@ heroName.innerHTML = [...heroName.textContent].map(c=>`<span class="cw"><span cl
 
 /* ---------- loader ---------- */
 const loader = document.getElementById('loader'), ldCount = document.getElementById('ldCount'), ldBar = document.getElementById('ldBar');
+// intro animations are tracked so a scroll that starts mid-intro snaps them to their end state
+const introAnims=[];
+function finishIntro(){ while (introAnims.length) introAnims.pop().progress(1); }
 function heroIn(){
   if (!hasGsap) return;
-  gsap.from('.hero-name .ch',{yPercent:110, duration:1.1, stagger:.06, ease:'expo.out'});
-  scanReveal();
-  gsap.from('.hlx',{y:24, opacity:0, duration:.9, stagger:.08, ease:'power3.out', delay:.35});
+  introAnims.push(gsap.from('.hero-name .ch',{yPercent:110, duration:1.1, stagger:.06, ease:'expo.out'}));
+  introAnims.push(scanReveal());
+  introAnims.push(gsap.from('.hlx',{y:24, opacity:0, duration:.9, stagger:.08, ease:'power3.out', delay:.35}));
 }
 // the photo is "scanned in" bottom-up: an inverted x-ray band rides just above a red scan line
 function scanReveal(){
@@ -684,7 +685,7 @@ function scanReveal(){
   const set=()=>{ const e=100-o.p; main.style.clipPath=`inset(${e}% 0 0 0)`; si.style.clipPath=`inset(${Math.max(0,e-band)}% 0 ${100-e}% 0)`;
     sl.style.top=e+'%'; slb.style.top=e+'%'; slN.textContent=String(Math.round(o.p*1.28)).padStart(3,'0'); };
   set();
-  gsap.timeline({delay:.1})
+  return gsap.timeline({delay:.1})
     .to(o,{p:100, duration:2.1, ease:'power2.inOut', onUpdate:set})
     .to(fx,{opacity:0, duration:.5, onComplete:()=>{ fx.remove(); main.style.clipPath=''; }});
 }
@@ -705,9 +706,9 @@ try {
   if (!window.THREE) throw 0;
   const renderer = new THREE.WebGLRenderer({canvas, antialias: devicePixelRatio < 1.5, powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.25 : 1.5));
-  renderer.setClearColor(0x0B0B0C, 1);
+  renderer.setClearColor(0x111111, 1);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0B0B0C, .03);
+  scene.fog = new THREE.FogExp2(0x111111, .03);
   const camera = new THREE.PerspectiveCamera(70, 1, .1, 300);
   const pts=[]; for (let i=0;i<14;i++) pts.push(new THREE.Vector3(Math.sin(i*.9)*7, Math.cos(i*.7)*3.5, -i*22));
   const curve = new THREE.CatmullRomCurve3(pts);
@@ -809,18 +810,21 @@ if (hasGsap){
   const tl = gsap.timeline({ defaults:{ease:'none'},
     scrollTrigger:{ trigger:'#journey', start:'top top', end: ()=>'+=' + innerHeight*(isMobile?5:6.5), pin:'#stage', scrub:motion?1:true, anticipatePin:1, invalidateOnRefresh:true,
       onToggle:s=>{ if(three) three.active = s.isActive || s.progress<0.02; },
-      onUpdate:s=>{ jbar.style.transform=`scaleX(${s.progress})`; } }});
+      onUpdate:s=>{ jbar.style.transform=`scaleX(${s.progress})`; if (s.progress>0 && introAnims.length) finishIntro(); } }});
   const P={v:0};
-  // the viewer-left pupil sits at 46.85% / 35.46% of the photo; the camera dives in through it
-  const EYE={x:.4685, y:.3546}, hp=document.getElementById('heroPhoto');
-  const eye=()=>{ const st=stage.getBoundingClientRect(), w=hp.offsetWidth, h=hp.offsetHeight;
-    const left=hp.offsetLeft - w/2, top=hp.offsetTop; return {x:Math.round(left + w*EYE.x - 0), y:Math.round(top + h*EYE.y)}; };
-  gsap.set(hp,{transformOrigin:`${EYE.x*100}% ${EYE.y*100}%`});
-  tl.fromTo('#heroPhoto',{scale:1},{scale:()=>isMobile?14:11, duration:.2, ease:'power3.in', immediateRender:false},0)
+  // entry: the photo drops away, the name swells around the stem of its "H",
+  // and the tunnel (same black as the letters) spreads out of that stem until it fills the screen
+  const hn=document.getElementById('heroName');
+  const stem=()=>{ const H=hn.querySelectorAll('.ch')[1], r=H.getBoundingClientRect(), nr=hn.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    const sx=gsap.getProperty(hn,'scaleX')||1;
+    const lx=(r.left-nr.left)/sx + r.width/sx*.17, ly=(r.top-nr.top)/sx + r.height/sx*.55;   // point inside the left stem, in unscaled px
+    return {ox:lx, oy:ly, x:sr.width/2 - hn.offsetWidth/2 + lx, y:hn.offsetTop - hn.offsetHeight/2 + ly}; };
+  let ST=null; const pt=()=>ST||(ST=stem());
+  ScrollTrigger.addEventListener('refreshInit', ()=>{ gsap.set(hn,{scale:1}); ST=null; });
+  tl.fromTo('#heroPhoto',{yPercent:0, scale:1, opacity:1},{yPercent:35, scale:.82, opacity:0, duration:.12, ease:'power2.in', immediateRender:false},0)
     .fromTo('.hlx',{opacity:1, y:0},{opacity:0, y:-30, duration:.06, immediateRender:false},0)
-    .to('#heroName',{scale:7, duration:.16, ease:'power2.in'},.02)
-    .to('#heroName',{opacity:0, duration:.04},.14)
-    .fromTo('#portal',{clipPath:()=>`circle(0% at ${eye().x}px ${eye().y}px)`},{clipPath:()=>`circle(150% at ${eye().x}px ${eye().y}px)`, duration:.14, ease:'power3.in', immediateRender:false},.07)
+    .fromTo(hn,{scale:1, transformOrigin:()=>`${pt().ox}px ${pt().oy}px`},{scale:3.2, transformOrigin:()=>`${pt().ox}px ${pt().oy}px`, duration:.14, ease:'power2.in', immediateRender:false},.02)
+    .fromTo('#portal',{clipPath:()=>`circle(0% at ${pt().x}px ${pt().y}px)`},{clipPath:()=>`circle(150% at ${pt().x}px ${pt().y}px)`, duration:.12, ease:'power3.in', immediateRender:false},.06)
     .fromTo('#enterTxt',{opacity:0, scale:.6},{opacity:1, scale:1, duration:.04},.15)
     .to('#enterTxt',{opacity:0, scale:1.8, duration:.04},.2)
     .to(P,{v:1, duration:.74, onUpdate:()=>{ if(three) three.progress=P.v; depthEl.textContent=String(Math.round(P.v*264)).padStart(3,'0'); }},.14);
@@ -829,10 +833,10 @@ if (hasGsap){
     tl.fromTo(s,{opacity:0, y:80},{opacity:1, y:0, duration:.04, onStart:()=>stopN.textContent=i+1, onReverseComplete:()=>stopN.textContent=i},C[i]-.06)
       .to(s,{opacity:0, y:-80, duration:.04},C[i]+.04);
   });
-  // exit: a red wave swells up from the bottom of the tunnel, and the paper page rides in right behind it
-  document.getElementById('flash').innerHTML='<b class="c1"></b><b class="c2"></b>';
-  tl.fromTo('#flash .c1',{clipPath:'ellipse(140% 0% at 50% 100%)'},{clipPath:'ellipse(140% 160% at 50% 100%)', duration:.07, ease:'power2.in'},.875)
-    .fromTo('#flash .c2',{clipPath:'ellipse(140% 0% at 50% 100%)'},{clipPath:'ellipse(140% 160% at 50% 100%)', duration:.07, ease:'power2.in'},.915);
+  // exit: the tunnel dissolves into paper tile by tile, like an image being tokenised
+  const flash=document.getElementById('flash'), fc=isMobile?8:16, fr=isMobile?14:9;
+  flash.style.setProperty('--fc',fc); flash.innerHTML='<i></i>'.repeat(fc*fr);
+  tl.fromTo('#flash i',{scale:0},{scale:1, duration:.025, ease:'power2.out', immediateRender:false, stagger:{amount:.055, from:'random'}},.905);
 } else {
   document.getElementById('portal').style.display='none';
 }
