@@ -1047,7 +1047,7 @@ function mini(cv,kind){
         ctx.strokeStyle=`rgb(${acc})`; ctx.lineWidth=2.5; ctx.stroke(); ctx.lineWidth=1;
         const b=S*.36, L=16; ctx.strokeStyle=`rgba(${fg},.9)`; [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{ const x=cx+sx*b, y=cy+sy*b; ctx.beginPath(); ctx.moveTo(x-sx*0,y+(-sy)*L); ctx.lineTo(x,y); ctx.lineTo(x-sx*L,y); ctx.stroke(); });
         ctx.fillStyle=`rgb(${fg})`; ctx.font='12px "JetBrains Mono",monospace';
-        ctx.fillText('MASK · DICE 0.914', cx-b, cy-b-10); ctx.fillText('CLASS 1 OF 9 · ACC 82.0%', cx-b, cy+b+20);
+        ctx.fillText('MASK · DICE 0.912', cx-b, cy-b-10); ctx.fillText('CLASS 1 OF 9 · ACC 82.0%', cx-b, cy+b+20);
       } else if(kind==='db'){
         for(let k=0;k<3;k++){ const y=cy-50+k*42, rx=w*.24, ry=14;
           ctx.beginPath(); ctx.ellipse(cx,y,rx,ry,0,0,7); ctx.strokeStyle=`rgba(${fg},.9)`; ctx.lineWidth=1.5; ctx.stroke();
