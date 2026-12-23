@@ -374,7 +374,7 @@ footer.f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;colo
       <article class="stop" data-stop="2">
         <div class="mono k">Stop 03 · Computer Vision</div>
         <h2>Segment a wound</h2>
-        <p>WoundSAGE-Net classifies 9 wound types and outlines the wound in a single pass: 85.24% accuracy, 91.38% Dice.</p>
+        <p>WoundSAGE-Net classifies 9 wound types and outlines the wound in a single pass: 82.0% accuracy, 91.2% Dice.</p>
         <div class="tags"><span class="tag">PyTorch</span><span class="tag">ConvNeXt</span><span class="tag">Attention U-Net</span></div>
       </article>
       <article class="stop" data-stop="3">
@@ -435,7 +435,7 @@ footer.f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;colo
           <div class="num">01</div>
           <h3>WoundSAGE-Net</h3>
           <p style="color:rgba(255,255,255,.9)">A 32M-parameter multi-task model: ConvNeXt-Tiny encoder with an Attention U-Net decoder that classifies the wound type and segments the wound in a single pass.</p>
-          <ul style="color:rgba(255,255,255,.9)"><li>85.24% accuracy across 9 wound classes</li><li>91.38% segmentation Dice, leak-free 5-fold CV on 2,900+ images</li><li>Found and removed 24 duplicates from official dataset splits; paper drafted for journal submission</li></ul>
+          <ul style="color:rgba(255,255,255,.9)"><li>82.0% accuracy across 9 wound classes (two models combined), leak-free 5-fold CV on 2,900+ images</li><li>91.2% segmentation Dice on 521 test photos</li><li>Found and removed 24 duplicates from official dataset splits; paper drafted for journal submission</li></ul>
           <div class="tags"><span class="tag">PyTorch</span><span class="tag">ConvNeXt</span><span class="tag">Attention U-Net</span><span class="tag">Computer Vision</span></div>
         </div>
         <div class="vis" style="border-color:rgba(255,255,255,.25)"><canvas data-vis="wound"></canvas><span class="yr mono">2026</span></div>
@@ -557,8 +557,8 @@ footer.f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;colo
     <h2 class="big" style="margin-bottom:34px">Numbers I've <span class="o">moved</span></h2>
   </div></div>
   <div class="hz" id="hz"><div class="hz-track" id="hzTrack">
-    <article class="win ink"><div class="mono">WoundSAGE-Net · 2026</div><div class="bigN">91.38<small>%</small></div><p>Segmentation Dice under leak-free 5-fold cross-validation on 2,900+ images.</p></article>
-    <article class="win"><div class="mono">WoundSAGE-Net · 2026</div><div class="bigN">85.24<small>%</small></div><p>Classification accuracy across 9 wound classes, from one 32M-parameter model.</p></article>
+    <article class="win ink"><div class="mono">WoundSAGE-Net · 2026</div><div class="bigN">91.2<small>%</small></div><p>Segmentation Dice on 521 test photos.</p></article>
+    <article class="win"><div class="mono">WoundSAGE-Net · 2026</div><div class="bigN">82.0<small>%</small></div><p>Classification accuracy across 9 wound classes, from two 32M-parameter models combined, under leak-free 5-fold cross-validation.</p></article>
     <article class="win red"><div class="mono">Frontier · 2025</div><div class="bigN">70→90<small>%</small></div><p>Structured query accuracy after schema-aware prompt engineering.</p></article>
     <article class="win"><div class="mono">Frontier · 2025</div><div class="bigN">−60<small>%</small></div><p>Manual SQL and MongoDB query writing removed by LLM automation.</p></article>
     <article class="win ink"><div class="mono">Curanova · 2026</div><div class="bigN sm">End-to-end MRI</div><p>From raw scans to patient reports in one automated workflow.</p></article>
